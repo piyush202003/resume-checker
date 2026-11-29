@@ -315,11 +315,11 @@ function StrengthsCard(){
  */
 export function BrandCardMarquee(){
     const CARDS = [
-        // AtsScoreCard,
-        // ScoreEvolutionCard,
-        // TopIssuesCard,
-        // RewriteCard,
-        // KeywordsCard,
+        AtsScoreCard,
+        ScoreEvolutionCard,
+        TopIssuesCard,
+        RewriteCard,
+        KeywordsCard,
         StrengthsCard,
     ]
 

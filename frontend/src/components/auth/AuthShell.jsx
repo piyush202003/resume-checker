@@ -108,3 +108,68 @@ export function AuthShell({ children, headline, subhead }){
         </div>
     )
 }
+
+export function AuthField({ label, type='text', value, onChange, placeholder, extra, autoComplete, required= true, minLength, icon: Icon }){
+    return (
+        <div>
+            <div className="flex items-center justify-between mb-1.5">
+                <label className="text-sm font-medium text-ink">{label}</label>
+                {extra}
+            </div>
+
+            <div className="relative">
+                <input
+                    type={type}
+                    value={value}
+                    onChange={(e)=>onChange(e.target.value)}
+                    placeholder={placeholder}
+                    autoComplete={autoComplete}
+                    required={required}
+                    minLength={minLength}
+                    className={`peer w-full h-12 ${
+                        Icon ? 'pl-11 pr-4' : 'px-4'
+                    } rounded-2xl border border-(--border) bg-(--surface) text-base text-(--ink) placeholder:text-(--ink-muted)/60 outline-none transition-all duration-200 focus:border-(--accent)/40 focus:ring-4 focus:ring-(--accent)/10`}
+                />
+                {Icon && (
+                    <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-(--ink-muted)/55 peer-focus:text-(--accent-strong) peer-not-placeholder-shown:text-(--accent-strong) transition-colors">
+                        <Icon size={16} strokeWidth={2} />
+                    </div>
+                )}
+            </div>
+        </div>
+    )
+}
+
+export function AuthErrorBanner({ children }){
+    if(!children) return null
+    return (
+        <motion.div
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-xs text-danger bg-red-100 rounded-2xl px-4 py-2.5 leading-snug"
+        >{children}</motion.div>
+    )
+}
+
+export function AuthPrimaryButton({ children, disabled, ...props }){
+    return(
+        <motion.div
+            whileTap={{ scale: 0.985 }}
+            disabled={disabled}
+            className="relative w-full h-12 rounded-2xl text-white font-semibold text-sm flex items-center justify-center gap-2 overflow-hidden shadow-[0_8px_24px_-8px_rgba(47,74,58,0.55)] transition-all duration-200 hover:shadow-[0_12px_28px_-8px_rgba(47,74,58,0.7)] disabled:opacity-60 disabled:cursor-not-allowed"
+            style={{ background: "linear-gradient(135deg, #5B7C6A 0%, #3A5C49 50%, #2F4A3A 100%)",}}
+            {...props}
+        >
+            {/* Soft sheen on top */}
+            <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                    background: "linear-gradient(180deg, rgba(255,255,255,0.18) 0%, transparent 50%)",
+                }}
+            ></div>
+            <span className="relative z-10 inline-flex items-center gap-2">
+                {children}
+            </span>
+        </motion.div>
+    )
+}
