@@ -17,6 +17,7 @@ export function Login(){
         e.preventDefault()
         setErr('')
         setLoading(true)
+        console.log(form)
         try {
             await login(form)
             nav('/dashboard')

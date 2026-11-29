@@ -153,11 +153,13 @@ export function AuthErrorBanner({ children }){
 
 export function AuthPrimaryButton({ children, disabled, ...props }){
     return(
-        <motion.div
+        <motion.button
             whileTap={{ scale: 0.985 }}
             disabled={disabled}
             className="relative w-full h-12 rounded-2xl text-white font-semibold text-sm flex items-center justify-center gap-2 overflow-hidden shadow-[0_8px_24px_-8px_rgba(47,74,58,0.55)] transition-all duration-200 hover:shadow-[0_12px_28px_-8px_rgba(47,74,58,0.7)] disabled:opacity-60 disabled:cursor-not-allowed"
-            style={{ background: "linear-gradient(135deg, #5B7C6A 0%, #3A5C49 50%, #2F4A3A 100%)",}}
+            style={{ 
+                background: "linear-gradient(135deg, #5B7C6A 0%, #3A5C49 50%, #2F4A3A 100%)",
+            }}
             {...props}
         >
             {/* Soft sheen on top */}
@@ -170,6 +172,6 @@ export function AuthPrimaryButton({ children, disabled, ...props }){
             <span className="relative z-10 inline-flex items-center gap-2">
                 {children}
             </span>
-        </motion.div>
+        </motion.button>
     )
 }
