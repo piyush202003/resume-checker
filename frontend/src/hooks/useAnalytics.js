@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { analyticsApi } from "@/api/analytics";
+import { analyticsApi } from "../api/analytics";
 
 export function useInsights() {
   return useQuery({
