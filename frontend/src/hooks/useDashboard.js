@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { dashboardApi } from "@/api/dashboard";
+import { dashboardApi } from "../api/dashboard";
 
 export const dashboardKey = ["dashboard"];
 

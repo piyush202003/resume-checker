@@ -1,7 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { resumesApi } from "@/api/resumes";
-import { dashboardKey } from "@/hooks/useDashboard";
-import { useToast } from "@/context/UIContext";
+import { resumesApi } from "../api/resumes";
+import { useToast } from "../context/UIContext";
+import { dashboardKey } from "./useDashboard";
+
 
 export const resumeKeys = {
   all: ["resumes"],
