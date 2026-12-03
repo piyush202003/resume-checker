@@ -8,6 +8,9 @@ import { Button } from "../components/ui/Button"
 import { StatCard } from "../components/Dashboard/StatCard"
 import { ScoreEvolutionChart } from "../components/Dashboard/ScoreEvoluionChart"
 import { Card } from "../components/ui/Card"
+import { AtsGauge } from "../components/Dashboard/AtsGauge"
+import { ProfileCard } from "../components/Dashboard/ProfileCard"
+import { VersionStack } from "../components/Dashboard/VersionStack"
 
 function DashboardSKeleton(){
     return (
@@ -156,6 +159,44 @@ export function Dashboard(){
                         <NoAnalysisCard 
                             onAction={()=> latestResume?._id && nav(`/resumes/${latestResume._id}`)}
                         />
+                    )}
+                </div>
+
+                <div className="lg:col-span-3">
+                    {current != null ? (
+                        <AtsGauge score={current} delta={kpi?.atsScore?.delta ?? 0} />
+                    ):(
+                        <Card className='h-full flex items-center justify-center text-center'>
+                            <div className="font-display text-sm font-semibold mb-1">
+                                No score yet
+                            </div>
+                            <div className="text-xs text-ink-muted">
+                                Run analysis to populate
+                            </div>
+                        </Card>
+                    )}
+                </div>
+
+                <div className="lg:col-span-3">
+                    <ProfileCard user={user} stats={profileStats} />
+                </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div className="lg:col-span-7">
+                    {versionStack?.length ? (
+                        <VersionStack 
+                            versions={versionStack}
+                            resumeId={latestResume?._id}
+                            resumeTitle={latestResume?.title}
+                        />
+                    ) : (
+                        <Card className='h-full flex items-center justify-center text-center min-h-50'>
+                            <div className="font-display text-sm font-semibold">No versions yet</div>
+                            <div className="text-xs text-ink-muted">
+                                Versions appear after you analyze and rewrite
+                            </div>
+                        </Card>
                     )}
                 </div>
             </div>
