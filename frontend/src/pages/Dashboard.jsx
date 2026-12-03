@@ -11,6 +11,7 @@ import { Card } from "../components/ui/Card"
 import { AtsGauge } from "../components/Dashboard/AtsGauge"
 import { ProfileCard } from "../components/Dashboard/ProfileCard"
 import { VersionStack } from "../components/Dashboard/VersionStack"
+import { ActivityFeed } from "../components/Dashboard/ActivityFeed"
 
 function DashboardSKeleton(){
     return (
@@ -199,6 +200,24 @@ export function Dashboard(){
                         </Card>
                     )}
                 </div>
+                <div className="lg:col-span-5">
+                    {activity?.length ? (
+                        <ActivityFeed items={activity} />
+                    ) : (
+                        <Card className='h-full flex items-center justify-center text-center min-h-52'>
+                            <div className="font-display text-sm font-semibold mb-1">
+                                Quiet  here
+                            </div>
+                            <div className="text-xs text-ink-muted">
+                                Your activity feed lights up after you analyze
+                            </div>
+                        </Card>
+                    )}
+                </div>
+
+                {/* <div className="lg:col-span-2">
+
+                </div> */}
             </div>
         </div>
     )
