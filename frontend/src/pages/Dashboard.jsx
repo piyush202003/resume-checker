@@ -12,6 +12,7 @@ import { AtsGauge } from "../components/Dashboard/AtsGauge"
 import { ProfileCard } from "../components/Dashboard/ProfileCard"
 import { VersionStack } from "../components/Dashboard/VersionStack"
 import { ActivityFeed } from "../components/Dashboard/ActivityFeed"
+import { KeepSharpCard } from "../components/Dashboard/KeepSharpCard"
 
 function DashboardSKeleton(){
     return (
@@ -216,7 +217,7 @@ export function Dashboard(){
                 </div>
 
                 {/* <div className="lg:col-span-2">
-
+                    <KeepSharpCard />
                 </div> */}
             </div>
         </div>
