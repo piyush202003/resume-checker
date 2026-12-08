@@ -3,6 +3,10 @@ import { useResumesList } from "../hooks/useResumes"
 import { PageHeader } from "../components/layout/PageHeader"
 import { Card, CardDescription, CardHeader, CardTitle } from "../components/ui/Card"
 import { UploadDropzone } from "../components/resume/UploadDropzone"
+import { Skeleton } from "../components/ui/Skeleton"
+import { EmptyState } from "../components/ui/EmptyState"
+import { FileText } from "lucide-react"
+import { ResumeRow } from "../components/resume/ResumeRow"
 
 export function Resumes(){
 
@@ -32,6 +36,28 @@ export function Resumes(){
                         </CardHeader>
                         <UploadDropzone onUploaded={handleUploaded} />
                     </Card>
+                </div>
+
+                <div className="lg:col-span-7 space-y-3">
+                    {isLoading && (
+                        <>
+                            <Skeleton className={'h-22 rounded-2xl'} />
+                            <Skeleton className={'h-22 rounded-2xl'} />
+                            <Skeleton className={'h-22 rounded-2xl'} />      
+                        </>
+                    )}
+
+                    {!isLoading && resumes?.length === 0 && (
+                        <EmptyState
+                            icon={FileText}
+                            title={'No resumes yet'}
+                            description={"Drop your first PDF on the left to get started -- we'll parse it, score it, and suggest stronge bullets."}
+                        />
+                    )}
+
+                    {!isLoading && 
+                        resumes?.map((r)=> <ResumeRow key={r._id} resume={r} />)
+                    }
                 </div>
             </div>
         </div>

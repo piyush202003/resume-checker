@@ -1,7 +1,247 @@
+import { useNavigate, useParams } from "react-router-dom"
+import { useAnalysisForVersion, useAnalyzeResume, useApplyRewrites, useResume } from "../hooks/useResumes"
+import { useEffect, useMemo, useState, version } from "react"
+import { Skeleton } from "../components/ui/Skeleton"
+import { EmptyState } from "../components/ui/EmptyState"
+import { ArrowLeft, Download, FileText, Loader2, Sparkles } from "lucide-react"
+import { Button } from "../components/ui/Button"
+import { PageHeader } from "../components/layout/PageHeader"
+import { relativeTime } from "../lib/utils"
+import { Card, CardDescription, CardHeader, CardTitle } from "../components/ui/Card"
+import { VersionSwithcer } from "../components/resume/VersionSwithcer"
+import { Input } from "../components/ui/Input"
+import { AtsGauge } from "../components/Dashboard/AtsGauge"
+import { ScoreBreakdown } from "../components/analysis/ScoreBreakdown"
+import { Badge } from "../components/ui/Badge"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/Tabs"
+import { IssuesList } from "../components/analysis/IssuesList"
+import { StrengthsList } from "../components/analysis/StrengthsList"
+import KeywordChips from "../components/analysis/KeywordChips"
+
 export function ResumeDetail(){
+
+    const { id } = useParams()
+    const nav = useNavigate()
+
+    const { data, isLoading, error } = useResume(id)
+    const resume  = data?.resume
+    const versions = data?.versions || []
+
+    const [ activeVersionId, setActiveVersionId ] = useState(null)
+    useEffect(()=>{
+        if(!activeVersionId && versions.length) {
+            setActiveVersionId(resume?.currentVersionId || versions[versions.length-1]._id)
+        }
+    }, [ versions, resume, activeVersionId])
+
+    const activeVersion = useMemo(()=>{
+        return versions.find((v)=>v._id === activeVersionId)
+    },[ versions, activeVersionId])
+
+    const analysisQuery = useAnalysisForVersion( id, activeVersionId)
+    const analysis = analysisQuery.data
+
+    const analyze = useAnalyzeResume(id)
+    const applyRewrites = useApplyRewrites(id)
+    const [ targetRole, setTargetRole ] = useState('')
+    const [ tab, setTab ] = useState('score')
+
+    async function runAnalyze (){
+        try {
+            await analyze.mutateAsync({
+                versionId: activeVersionId,
+                targetRole: targetRole.trim() || undefined
+            })
+        } catch {
+            // 
+        }
+    }
+
+    async function runApplyRewrites(rewriteIds){
+        if(!analysis?._id) return
+        try {
+            const res = await applyRewrites.mutateAsync({
+                analysisId: analysis._id,
+                rewriteIds: rewriteIds.length ? rewriteIds : undefined
+            })
+            if(res?.version?._id){
+                const newVersionId = res.version._id
+                setActiveVersionId(newVersionId)
+                setTab('score')
+
+                // Auto-analyze the new version with the same target role so the user
+                // immediately sees whether their rewrites moved the score.
+                try {
+                    await analyze.mutateAsync({
+                        versionId: newVersionId,
+                        targetRole: targetRole.trim() || undefined
+                    })
+                } catch {
+                    // 
+                }
+            }
+        } catch {
+            // 
+        }
+    }
+
+    if (isLoading) {
+        return (
+            <div className="space-y-4">
+                <Skeleton className={'h-12 w-1/3 rounded-2xl'} />
+                <Skeleton className={'h-100 rounded-3xl'} />
+            </div>
+        )
+    }
+
+    if (error){
+        return (
+            <EmptyState 
+                icon={FileText}
+                title={'Resume not found'}
+                description={error.message}
+                action={
+                    <Button variant='outline' onClick={()=>nav('/resumes')}>
+                        Back to resumes
+                    </Button>
+                }
+            />
+        )
+    }
+
     return (
-        <>
-            <h2>ResumeDetail page</h2>
-        </>
+        <div className="space-y-6">
+            <PageHeader 
+                title={resume?.title || 'Resume'}
+                description={
+                    resume
+                    ? `Updated ${relativeTime(resume.updatedAt)} · ${versions.length} versions${ versions.length > 1 ? 's' : ''}`
+                    : ''
+                }
+                actions={
+                    <div className="flex items-center gap-2">
+                        <Button variant='ghost' onClick={()=>nav('/resumes')}>
+                            <ArrowLeft size={14} /> All resumes
+                        </Button>
+
+                        <Button variant='outline' onClick={()=>nav(`/resumes/${id}/export`)}>
+                            <Download size={14} /> Export PDF
+                        </Button>
+                    </div>
+                }
+            ></PageHeader>
+
+            <Card>
+                <div className="flex flex-wrap items-end gap-4 justify-between">
+                    <div className="space-y-2">
+                        <CardTitle className='text-base'>Run analysis</CardTitle>
+                        <CardDescription>
+                            Score this version with Gemni and get issues, strengths, and rewrites.
+                        </CardDescription>
+                        <VersionSwithcer 
+                            versions={versions}
+                            activeId={activeVersionId}
+                            onChange={setActiveVersionId}
+                        />
+                    </div>
+
+                    <div className="flex items-center gap-3 flex-1 min-w-72 max-w-130">
+                        <Input 
+                            placeholder='Target role (optional, e.g. Senior Frontend Engineer)'
+                            value={targetRole}
+                            onChange={(e)=>setTargetRole(e.target.value)}
+                        />
+
+                        <Button
+                            variant='accent'
+                            size='lg'
+                            onClick={runAnalyze}
+                            disabled={analyze.isPending || !activeVersionId}
+                            className='shrink-0'
+                        >
+                            {analyze.isPending ? (
+                                <>
+                                    <Loader2 size={14} className="animate-spin" /> Analyzing...
+                                </>
+                            ) : (
+                                <>
+                                    <Sparkles size={14} /> Analyze
+                                 </>
+                            )}
+                        </Button>
+                    </div>
+                </div>
+
+                {analyze.error && (
+                    <div className="mt-4 text-xs text-danger bg-red-100 rounded-xl px-3 py-2">
+                        {analyze.error.message}
+                    </div>
+                )}
+            </Card>
+
+            {!analysis && !analysisQuery.isLoading && (
+                <EmptyState 
+                    icon={Sparkles}
+                    title={'No analysis yet for this version'}
+                    description={'Click Analyze above to score this resume version with AI'}
+                />
+            )}
+
+            {analysis && (
+                <>
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <div className="lg:col-span-4">
+                            <AtsGauge score={analysis.atsScore} delta={0} />
+                        </div>
+
+                        <div className="lg:col-span-5">
+                            <ScoreBreakdown breakdown={analysis.scoreBreakdown} />
+                        </div>
+
+                        <div className="lg:col-span-3">
+                            <Card className='h-full flex flex-col'>
+                                <CardHeader>
+                                    <div>
+                                        <CardTitle className={'text-base'}>Verdict</CardTitle>
+                                        <CardDescription className={'mt-1'}>AI overall summary</CardDescription>
+                                    </div>
+                                    <Badge tone={'accent'}> {analysis.model} </Badge>
+                                </CardHeader>
+                                <p className="text-sm text-ink leading-relaxed"> {analysis.summary} </p>
+                            </Card>
+                        </div>
+                    </div>
+
+                    <Tabs value={tab} onValueChange={setTab}>
+                        <TabsList>
+                            <TabsTrigger value={'score'}>Issues</TabsTrigger>
+                            <TabsTrigger value={'strengths'}>Strengths</TabsTrigger>
+                            <TabsTrigger value={'keywords'}>Keywords</TabsTrigger>
+                            <TabsTrigger value={'rewrites'}>Rewrites</TabsTrigger>
+                            {versions.length >= 2 && (
+                                <TabsTrigger value={'diff'}>Diff</TabsTrigger>
+                            )}
+                        </TabsList>
+
+                        <div className="mt-5">
+                            <TabsContent value={'score'}>
+                                <IssuesList issues={analysis.issues} />
+                            </TabsContent>
+                            
+                            <TabsContent value={'strengths'}>
+                                <StrengthsList strengths={analysis.strengths} />
+                            </TabsContent>
+                            
+                            <TabsContent value={'keywords'}>
+                                <KeywordChips 
+                                    present={analysis.keywordsPresent}
+                                    missing={analysis.keywordsMissing}
+                                />
+                            </TabsContent>
+                        </div>
+                    </Tabs>
+                </>
+            )}
+        </div>
     )
 }
