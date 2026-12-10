@@ -9,7 +9,7 @@ export function VersionSwithcer({ versions, activeId, onChange }){
                     className={`h-8 px-3 text-xs font-medium rounded-full transition-colors tabular
                         ${activeId === v._id
                             ? 'bg-surface text-ink shadow-card'
-                            : 'text-ink-muted hover:text-ink'
+                            : 'text-ink-muted hover:text-ink cursor-pointer'
                         }`}
                 > {v.label} </button>
             ))}
