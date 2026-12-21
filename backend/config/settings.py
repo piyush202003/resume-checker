@@ -9,7 +9,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # loaded .env variables
 load_dotenv(BASE_DIR / '.env')
 
-
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv('SECRET_KEY')
 
@@ -22,13 +21,14 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
-# Cookie
+# Cors
 CORS_ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.getenv('CLIENT_ORIGIN', "").split(",")
     if origin.strip()
 ]
 CORS_ALLOW_CREDENTIALS = True
+CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 
 # SIMPLE JWT
 SIMPLE_JWT = {
@@ -40,6 +40,17 @@ SIMPLE_JWT = {
     # 'BLACKLIST_AFTER_ROTATION': True,
 }
 
+COOKIE_NAME = os.getenv('COOKIE_NAME', 'arr_token')
+REFRESH_COOKIE_NAME = os.getenv('REFRESH_COOKIE_NAME', 'arr_refresh')
+
+AUTH_COOKIE_SECURE = not DEBUG
+AUTH_COOKIE_SAMESITE = 'Lax'
+
+# CSRF COOKIE SETTINGS
+CSRF_COOKIE_NAME = 'csrftoken'
+CSRF_COOKIE_HTTPONLY = False
+CSRF_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SAMESITE = 'Lax'
 
 # Application definition
 INSTALLED_APPS = [
@@ -53,28 +64,37 @@ INSTALLED_APPS = [
     # Third-party apps
     "rest_framework",
     "corsheaders",
+    # 'rest_framework_simplejwt.token_blacklist',
 ]+[
     # MY APPS
+    'accounts',
 ]
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework.authentication.SessionAuthentication',
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
-    ]
+        'accounts.authentication.CookieJWTAuthentication',
+    ],
+
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
 }
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    # cors middleware
+    "corsheaders.middleware.CorsMiddleware",
+
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-]+[
-    # cors middleware
-    "corsheaders.middleware.CorsMiddleware",
+]
+
+AUTHENTICATION_BACKENDS = [
+    'accounts.backends.EmailOrUsernameBackend',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -126,6 +146,8 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+# Custome User model
+AUTH_USER_MODEL = 'accounts.User'
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/

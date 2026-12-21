@@ -6,6 +6,7 @@ import morgan from "morgan";
 import { healthRouter } from "./routes/health.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
 import { connectDB } from "./config/db.js";
+import { authRouter } from "./routes/auth.js";
 
 export const app = express()
 
@@ -22,6 +23,7 @@ app.use(cookieParser())
 if(!env.isProd) app.use(morgan('dev')) 
 
 app.use('/api/health', healthRouter)
+app.use('/api/auth', authRouter)
 
 app.use(notFound)
 app.use(errorHandler)
