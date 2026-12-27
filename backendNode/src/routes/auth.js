@@ -55,12 +55,12 @@ router.post('/login', authLimiter, validate(loginSchema), asyncHandler(async (re
     if(!ok) throw ApiError.unauthorized("Invalid credentials")
 
     issueSession(res, user)
-    res.json({ user })
+    res.status(200).json({ user })
 }))
 
 router.post("/logout", (req, res)=>{
     res.clearCookie(env.cookieName, { ...cookieOptions, maxAge: 0})
-    res.json({ ok: true })
+    res.json({ ok: true, message: 'Logged out successfully' })
 })
 
 router.get('/me', requireAuth, asyncHandler(async (req, res)=>{

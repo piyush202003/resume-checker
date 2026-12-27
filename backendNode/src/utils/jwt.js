@@ -1,12 +1,12 @@
-import { sign, verify } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
 
 export function signToken(payload){
-    return sign(payload, env.jwtSecret, { expiresIn: env.jwtExpiresIn })
+    return jwt.sign(payload, env.jwtSecret, { expiresIn: env.jwtExpiresIn })
 }
 
 export function verifyToken(token){
-    return verify( token, env.jwtSecret)
+    return jwt.verify( token, env.jwtSecret)
 }
 
 export const cookieOptions = {

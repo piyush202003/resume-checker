@@ -15,7 +15,7 @@ const userSchema = new mongoose.Schema({
     name: { type: String, required: true, trim: true, maxlength: 80}
 }, { timestamps: true })
 
-userSchema.static.hashPassword = function (plain){
+userSchema.statics.hashPassword = function (plain){
     return bcrypt.hash(plain, 12)
 }
 
@@ -23,7 +23,7 @@ userSchema.methods.comparePassword = function (plain){
     return bcrypt.compare( plain, this.passwordHash)
 }
 
-userSchema.methods.toJson = function(){
+userSchema.methods.toJSON = function(){
     const obj = this.toObject()
     delete obj.passwordHash
     delete obj.__v
