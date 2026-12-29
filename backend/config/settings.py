@@ -93,9 +93,6 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-AUTHENTICATION_BACKENDS = [
-    'accounts.backends.EmailOrUsernameBackend',
-]
 
 ROOT_URLCONF = 'config.urls'
 

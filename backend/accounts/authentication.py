@@ -9,7 +9,7 @@ class CookieJWTAuthentication(JWTAuthentication):
             return None
 
         # Validate CSRF for cookie-based authentication
-        SessionAuthentication().enforce_csrf(request)
+        # SessionAuthentication().enforce_csrf(request)
 
         # Validate JWT
         validated_token = self.get_validated_token(raw_token)

@@ -1,12 +1,13 @@
 from django.urls import path
 
-from .views import LoginView, MeView, RegisterView, UserProfileView, csrf
+from .views import LoginView, LogoutView, PasswardUpdateView, RegisterView, UserProfileView, csrf
 
 
 urlpatterns = [
     path('csrf/', csrf),
-    path('login/', LoginView.as_view(), name='login'),
-    path('me/', MeView.as_view()),
     path('register/', RegisterView.as_view(), name='register'),
-    path('profile/', UserProfileView.as_view(), name='profile')   
+    path('login/', LoginView.as_view(), name='login'),
+    path('logout/', LogoutView.as_view(), name='logout'),
+    path('profile/', UserProfileView.as_view(), name='profile'),
+    path('password/', PasswardUpdateView.as_view(), name='change_password'),
 ]

@@ -1,3 +1,6 @@
+from genericpath import samefile
+from os import access
+
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.contrib.auth import authenticate
@@ -11,7 +14,7 @@ from rest_framework.authentication import SessionAuthentication
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
-from rest_framework.generics import CreateAPIView, RetrieveUpdateDestroyAPIView
+from rest_framework.generics import RetrieveUpdateAPIView
 
 from .accounts_serializers import RegisterSerializer, UserProfileSerializer
 
@@ -22,6 +25,40 @@ User = get_user_model()
 def csrf(reqeust):
     return JsonResponse({ 'message': 'CSRF cookie set'})
 
+class RegisterView(APIView):
+    permission_classes= [AllowAny]
+    authentication_classes= []
+
+    def post(self, request):
+        # SessionAuthentication().enforce_csrf(request)
+        sr = RegisterSerializer(data=request.data)
+        sr.is_valid(raise_exception=True)
+        user = sr.save()
+        refresh = RefreshToken.for_user(user)
+        access = refresh.access_token
+
+        response = Response({
+            'message': 'New account created',
+        },status=status.HTTP_201_CREATED)
+
+        response.set_cookie(
+            key=settings.COOKIE_NAME,
+            value=str(access),
+            httponly=True,
+            secure=settings.AUTH_COOKIE_SECURE,
+            samesite=settings.AUTH_COOKIE_SAMESITE,
+            path='/',
+        )
+        response.set_cookie(
+            key=settings.REFRESH_COOKIE_NAME,
+            value=str(refresh),
+            httponly=True,
+            secure=settings.AUTH_COOKIE_SECURE,
+            samesite=settings.AUTH_COOKIE_SAMESITE,
+            path='/api/auth/refresh',
+        )
+        return response
+
 class LoginView(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
@@ -29,27 +66,33 @@ class LoginView(APIView):
     def post(self, request):
 
         # Protect login against CSRF
-        SessionAuthentication().enforce_csrf(request)
+        # SessionAuthentication().enforce_csrf(request)
 
-        username = request.data.get('username')
-        password = request.data.get('password')
-        print(username, password)
+        username = request.data.get('username', '')
+        if '@' in username:
+            try:
+                username = User.objects.get(email=username).username
+            except User.DoesNotExist:
+                return Response({
+                    'message': 'Invalid credentials'
+                },status=status.HTTP_401_UNAUTHORIZED)
+        password = request.data.get('password', '')
 
         user = authenticate( request, username=username, password=password)
 
         if user is None:
             return Response(
-                {'message':'Invalid username or password'},
+                {'message':'Invalid credentials'},
                 status=status.HTTP_401_UNAUTHORIZED
             )
-
+       
         # Generate JWT tokens
         refresh = RefreshToken.for_user(user)
         access = refresh.access_token
 
         response = Response({
             'message': 'Login successful',
-            'user' : { 'id': user.id }
+            'user' : user.id
         }, status=status.HTTP_200_OK)
 
         # store access token in httponly cookie
@@ -69,7 +112,7 @@ class LoginView(APIView):
             httponly=True,
             secure=settings.AUTH_COOKIE_SECURE,
             samesite=settings.AUTH_COOKIE_SAMESITE,
-            path='/api/auth/refresh',
+            path='/api/auth/refresh/',
         )
 
         # import part of above two are this
@@ -81,23 +124,62 @@ class LoginView(APIView):
 
         return response
 
-class MeView(APIView):
-    def get(self, request):
+class LogoutView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    def post(self, request):
+        # SessionAuthentication().enforce_csrf(request)
+        response = Response({
+            'message': 'Logged out successfully.',
+            'ok': True,
+        },status=status.HTTP_200_OK)
 
-        return Response({
-            'message': 'You are authenticated!',
-            'user': { 'id': request.user.id }
-        })
+        response.delete_cookie(
+            settings.COOKIE_NAME,
+            path='/',
+            samesite=settings.AUTH_COOKIE_SAMESITE,
+        )
+        response.delete_cookie(
+            key=settings.REFRESH_COOKIE_NAME,
+            path='/api/auth/refresh/',
+            samesite=settings.AUTH_COOKIE_SAMESITE,
+        )
+        response.delete_cookie(
+            'csrftoken',
+            path='/',
+            samesite=settings.AUTH_COOKIE_SAMESITE,
+        )
+        return response
 
-class RegisterView(CreateAPIView):
-    queryset=User.objects.all()
-    serializer_class= RegisterSerializer
-    permission_classes= [AllowAny]
-    authentication_classes= []
-
-class UserProfileView(RetrieveUpdateDestroyAPIView):
+class UserProfileView(RetrieveUpdateAPIView):
     serializer_class = UserProfileSerializer
     permission_classes = [IsAuthenticated]
 
     def get_object(self):
         return self.request.user
+
+class PasswardUpdateView(APIView):
+    permission_classes=[IsAuthenticated]
+
+    def patch(self, request):
+        try:
+            user = User.objects.get(id=request.user.id)
+        except User.DoesNotExist:
+            return Response({
+                'message':'Session no longer valid'
+            },status=status.HTTP_401_UNAUTHORIZED)
+        
+        currentPassword = request.data.get('currentPassword', '')
+        if not user.check_password(currentPassword):
+            return Response({
+                'message': 'Current password is incorrect'
+            }, status=status.HTTP_401_UNAUTHORIZED)
+
+        new_password = request.data.get('newPassword', '')
+        user.set_password(new_password)
+        user.save()
+        
+        return Response({
+            'ok': True,
+            'message': "Passward updated"
+        }, status=status.HTTP_202_ACCEPTED)

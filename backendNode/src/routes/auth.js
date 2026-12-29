@@ -49,7 +49,7 @@ router.post('/register', authLimiter, validate(registerSchema), asyncHandler(asy
 router.post('/login', authLimiter, validate(loginSchema), asyncHandler(async (req, res)=>{
     const { email, password } = req.body
     const user = await User.findOne({ email }).select("+passwordHash")
-    if(!user) throw ApiError.unautharized("Invalid credentials")
+    if(!user) throw ApiError.unautharized("`Invalid credentials`")
     
     const ok = await user.comparePassword(password)
     if(!ok) throw ApiError.unauthorized("Invalid credentials")
@@ -77,7 +77,7 @@ router.patch('/password', authLimiter, requireAuth, validate(passwordSchema), as
     const user = await User.findById(req.user._id).select("+passwordHash")
     if(!user) throw ApiError.unautharized('Session no longer valid')
     
-    const ok = await usre.comparePassword(req.body.currentPassword)
+    const ok = await user.comparePassword(req.body.currentPassword)
     if(!ok) throw ApiError.unautharized("Current password is incorrect")
     
     user.passwordHash = await User.hashPassword(req.body.newPassword)

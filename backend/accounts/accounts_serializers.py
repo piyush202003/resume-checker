@@ -12,7 +12,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         fields=[ 'id', 'username', 'email', 'password', ]
         read_only_fields= ['id']
 
-    def validated_email(self, value):
+    def validate_email(self, value):
         value = value.strip().lower()
         if User.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError('An account with this email already exists.')
@@ -26,12 +26,11 @@ class RegisterSerializer(serializers.ModelSerializer):
         )
         return user
 
-
 class UserProfileSerializer(serializers.ModelSerializer):
     email  = serializers.EmailField()
     class Meta:
         model = User
-        fields = [ 'id', 'username', 'email', 'first_name', 'last_name',]
+        fields = [ 'id', 'username', 'email', 'first_name', 'last_name','updated_at', 'created_at', ]
         read_only_fields = [ 'id', 'username', ]
 
     def validated_email(self, value):
