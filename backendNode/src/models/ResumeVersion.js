@@ -24,7 +24,7 @@ const experienceItemSchema = new mongoose.Schema({
 
 const educationItemSchema = new mongoose.Schema({
     degree: String,
-    schoole: String,
+    school: String,
     location: String,
     period: String,
     details: String,

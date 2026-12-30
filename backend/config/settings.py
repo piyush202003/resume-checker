@@ -68,6 +68,7 @@ INSTALLED_APPS = [
 ]+[
     # MY APPS
     'accounts',
+    'resume',
 ]
 
 REST_FRAMEWORK = {

@@ -1,7 +1,7 @@
 import { PDFParse } from "pdf-parse"
 import { ApiError } from "../utils/ApiError.js"
 
-async function extractText(buffer){
+export async function extractText(buffer){
     let parser
     try {
         parser = new PDFParse({ data: buffer })
