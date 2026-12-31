@@ -1,5 +1,3 @@
-from encodings import charmap
-
 from django.db import models
 from django.contrib.auth import get_user_model
 
@@ -7,7 +5,7 @@ User = get_user_model()
 
 # Create your models here.
 class Resume(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='resumes', db_index=True)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='resumes',)
     title = models.CharField(max_length=120)
     latest_version_number = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
